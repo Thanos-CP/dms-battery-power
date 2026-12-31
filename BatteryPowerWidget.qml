@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
@@ -129,7 +130,7 @@ PluginComponent {
         if (isIdle)
             return Theme.surfaceTextSecondary;
         if (isCharging)
-            return root.colorByLoad ? Theme.success : (isInIsland ? Theme.surfaceText : Theme.widgetTextColor);
+            return root.colorByLoad ? Theme.primary : root.neutralTextColor;
         if (root.colorByLoad) {
             if (root.effectiveWatts >= root.highWatts)
                 return Theme.error;
@@ -145,7 +146,7 @@ PluginComponent {
         if (isIdle)
             return Theme.surfaceTextSecondary;
         if (isCharging)
-            return Theme.success;
+            return root.colorByLoad ? Theme.primary : root.neutralTextColor;
         if (root.colorByLoad) {
             if (root.effectiveWatts >= root.highWatts)
                 return Theme.error;
@@ -194,13 +195,35 @@ PluginComponent {
     // Inline Power-Sense iOS/phone-style animated battery capsule
     // Modeled on maxx-bruh/Power-Sense with adaptive Light/Dark contrast
     // and a synchronized two-tone inverse color reveal.
+    component ChargingBolt: Shape {
+        id: bolt
+        property color fillColor
+        property real boltHeight: 9
+        width: Math.max(5, Math.round(boltHeight * 8 / 13))
+        height: boltHeight
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            fillColor: bolt.fillColor
+            strokeColor: "transparent"
+            startX: bolt.width * (1 / 3)
+            startY: bolt.height
+            PathLine { x: bolt.width * (1 / 3); y: bolt.height * (7.5 / 13) }
+            PathLine { x: 0; y: bolt.height * (7.5 / 13) }
+            PathLine { x: bolt.width * (2 / 3); y: 0 }
+            PathLine { x: bolt.width * (2 / 3); y: bolt.height * (5.5 / 13) }
+            PathLine { x: bolt.width; y: bolt.height * (5.5 / 13) }
+            PathLine { x: bolt.width * (1 / 3); y: bolt.height }
+        }
+    }
+
     component PowerSenseCapsule: Item {
         id: capsule
 
         property int percent: 0
         property bool charging: false
         property bool active: true
-        property real capsuleWidth: 34
+        property real capsuleWidth: 36
         property real capsuleHeight: 15
         property bool live: true
 
@@ -210,59 +233,55 @@ PluginComponent {
         readonly property real targetWidth: capsuleWidth + 3
         readonly property real labelFontSize: Math.max(9, Math.round(capsuleHeight * 0.6))
 
+        function contrastInk(bg) {
+            if (Theme.isLightColor(bg))
+                return Theme.isLightColor(Theme.surface) ? Theme.surfaceText : Theme.surface;
+            return Theme.isLightColor(Theme.surface) ? Theme.surface : Theme.surfaceText;
+        }
+
         readonly property color fillColor: {
             if (charging)
-                return "#34d399";
+                return Theme.primary;
             if (isCritical)
-                return "#ef4444";
+                return Theme.error;
             if (isLow)
-                return "#f59e0b";
+                return Theme.warning;
             return Theme.surfaceText;
         }
 
         readonly property color borderColor: {
             if (charging)
-                return Theme.withAlpha("#22c55e", Theme.isLightMode ? 0.85 : 0.65);
+                return Theme.withAlpha(Theme.primary, 0.72);
             if (isCritical)
-                return Theme.withAlpha("#ef4444", 0.8);
+                return Theme.withAlpha(Theme.error, 0.75);
             if (isLow)
-                return Theme.withAlpha("#f59e0b", 0.8);
+                return Theme.withAlpha(Theme.warning, 0.75);
             return Theme.withAlpha(Theme.surfaceText, 0.45);
         }
 
         readonly property color trackColor: {
             if (charging)
-                return Theme.isLightMode ? Qt.rgba(0.06, 0.14, 0.09, 0.72) : Theme.withAlpha("#22c55e", 0.25);
+                return Theme.withAlpha(Theme.primary, 0.16);
             if (isCritical)
-                return Theme.isLightMode ? Qt.rgba(0.18, 0.06, 0.06, 0.72) : Theme.withAlpha("#ef4444", 0.25);
+                return Theme.withAlpha(Theme.error, 0.16);
             if (isLow)
-                return Theme.isLightMode ? Qt.rgba(0.18, 0.13, 0.04, 0.72) : Theme.withAlpha("#f59e0b", 0.25);
+                return Theme.withAlpha(Theme.warning, 0.16);
             return Theme.withAlpha(Theme.surfaceText, 0.14);
         }
 
         readonly property color nubColor: {
             if (charging)
-                return Theme.withAlpha("#22c55e", 0.8);
+                return Theme.withAlpha(Theme.primary, 0.75);
             if (isCritical)
-                return Theme.withAlpha("#ef4444", 0.8);
+                return Theme.withAlpha(Theme.error, 0.75);
             if (isLow)
-                return Theme.withAlpha("#f59e0b", 0.8);
+                return Theme.withAlpha(Theme.warning, 0.75);
             return Theme.withAlpha(Theme.surfaceText, 0.5);
         }
 
-        readonly property color baseTextColor: {
-            if (charging || isCritical || isLow)
-                return "#ffffff";
-            return Theme.surfaceText;
-        }
+        readonly property color baseTextColor: Theme.surfaceText
+        readonly property color fillTextColor: contrastInk(fillColor)
 
-        readonly property color fillTextColor: {
-            if (charging || isLow)
-                return "#0a0a0a";
-            if (isCritical)
-                return "#ffffff";
-            return Theme.surface;
-        }
 
         // Single shared pulse driver so base & clipped overlay bolts stay in phase
         property real boltPulse: 1.0
@@ -331,11 +350,10 @@ PluginComponent {
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
-                    StyledText {
+                    ChargingBolt {
                         visible: capsule.charging
-                        text: "⚡"
-                        font.pixelSize: capsule.labelFontSize
-                        color: capsule.baseTextColor
+                        boltHeight: Math.max(8, Math.round(capsule.capsuleHeight * 0.62))
+                        fillColor: capsule.baseTextColor
                         opacity: capsule.boltPulse
                         anchors.verticalCenter: parent.verticalCenter
                     }
@@ -375,11 +393,10 @@ PluginComponent {
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
-                        StyledText {
+                        ChargingBolt {
                             visible: capsule.charging
-                            text: "⚡"
-                            font.pixelSize: capsule.labelFontSize
-                            color: capsule.fillTextColor
+                            boltHeight: Math.max(8, Math.round(capsule.capsuleHeight * 0.62))
+                            fillColor: capsule.fillTextColor
                             opacity: capsule.boltPulse
                             anchors.verticalCenter: parent.verticalCenter
                         }
@@ -697,7 +714,7 @@ PluginComponent {
                 percent: root.batteryPercent
                 charging: root.isPluggedOrCharging
                 live: root.surfaceLive
-                capsuleWidth: 34
+                capsuleWidth: 36
                 capsuleHeight: 15
             }
         }
@@ -771,7 +788,7 @@ PluginComponent {
                                 percent: root.batteryPercent
                                 charging: root.isPluggedOrCharging
                                 live: root.interactionActive
-                                capsuleWidth: 46
+                                capsuleWidth: 48
                                 capsuleHeight: 20
                             }
                         }
