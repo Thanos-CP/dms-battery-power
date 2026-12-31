@@ -5,7 +5,9 @@ A lightweight, update-safe **DankMaterialShell (DMS)** widget plugin that displa
 Unlike shell-patching approaches that override `DMS_SHELL_DIR`, this runs as a standard DMS plugin and stays intact across DMS updates.
 
 <p align="center">
-  <img src="assets/bar-pill.png" alt="Battery Power DMS bar widget showing Power-Sense battery capsule and live wattage" />
+  <img src="assets/bar-pill.png" alt="Battery Power DMS bar widget discharging" />
+  &nbsp;&nbsp;
+  <img src="assets/bar-pill-charging.png" alt="Battery Power DMS bar widget charging with DMS theme accent" />
 </p>
 
 ## Features
@@ -13,10 +15,10 @@ Unlike shell-patching approaches that override `DMS_SHELL_DIR`, this runs as a s
 - **Always-visible live wattage (`W`)** — reads directly from Linux `sysfs` (`power_now`, `status`, `capacity`, `online`) via `FileView` with zero subprocess polling and automatic fallback to `BatteryService` (UPower).
 - **Power-Sense animated battery capsule** — iOS/phone-style rounded capsule with:
   - Synchronized **two-tone inverse color reveal** (text & bolt invert cleanly across the fill edge).
-  - Pulsing charging bolt animation (respects `Theme.reduceMotion`).
+  - Pulsing vector charging bolt (matching DMS's `BatteryMeter` shape, respects `Theme.reduceMotion`).
   - Smooth expand/collapse transition when set to charging-only mode.
   - Adaptive contrast for both **Light Mode** and **Dark Mode**.
-- **Load-based color coding** — green when charging (`+`), neutral during normal discharge (`-`), amber/red above configurable discharge thresholds.
+- **Load-based color coding** — DMS accent (`Theme.primary`) when charging (`+`), neutral during normal discharge (`-`), `Theme.warning` / `Theme.error` above configurable discharge thresholds.
 - **No nested pill background in Dynamic Island / Notch** — properly forwards `widgetBackground` from `SurfaceWidgetHost` to internal `BasePill` elements.
 - **Click popout telemetry** — hero readout with larger capsule, remaining time, charge (`%` & `Wh`), voltage (`V`), current (`A`), battery health (`%`), cycle count, and active power profile.
 - **Portable AC adapter detection** — automatically checks `AC`, `ACAD`, and `AC0`, or accepts a custom `acAdapterName`.
@@ -53,7 +55,7 @@ All options are configurable directly from the DMS plugin settings UI:
 | `capsuleOnlyWhenCharging` | `false` | Hide the capsule on battery and slide it in only while plugged in / charging |
 | `showSign` | `true` | Display `-` when discharging and `+` when charging |
 | `showIcon` | `true` | Show fallback bolt/power icon when the capsule is hidden |
-| `colorByLoad` | `true` | Color-code high discharge wattage (amber/red) and charging (green) |
+| `colorByLoad` | `true` | Color-code high discharge wattage (`Theme.warning` / `Theme.error`) and charging (`Theme.primary`) |
 | `decimals` | `1` | Decimal places for wattage readout (`0`–`2`) |
 | `refreshIntervalSec` | `2` | Sysfs polling interval in seconds (`1`–`10`) |
 | `batteryName` | `BAT0` | Device name under `/sys/class/power_supply/` |
