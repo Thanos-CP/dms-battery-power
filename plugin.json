@@ -1,0 +1,20 @@
+{
+  "id": "batteryPower",
+  "name": "Battery Power (W)",
+  "description": "Displays live battery discharge/charge wattage (W) and a Power-Sense style animated battery capsule in DankMaterialShell (DMS).",
+  "category": "monitoring",
+  "version": "1.0.0",
+  "author": "dms-battery-power contributors",
+  "type": "widget",
+  "capabilities": [
+    "dankbar-widget",
+    "monitoring"
+  ],
+  "component": "./BatteryPowerWidget.qml",
+  "settings": "./BatteryPowerSettings.qml",
+  "icon": "bolt",
+  "permissions": [
+    "settings_read",
+    "settings_write"
+  ]
+}
