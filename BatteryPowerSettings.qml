@@ -36,7 +36,7 @@ PluginSettings {
     ToggleSetting {
         settingKey: "colorByLoad"
         label: "Farbcodierung nach Verbrauch"
-        description: "Färbt hohe Entladeleistung gelb/rot und Laden grün."
+        description: "Färbt hohe Entladeleistung mit der Theme-Warn-/Fehlerfarbe und Laden in der DMS-Akzentfarbe."
         defaultValue: true
     }
 
