@@ -4,6 +4,10 @@ A lightweight, update-safe **DankMaterialShell (DMS)** widget plugin that displa
 
 Unlike shell-patching approaches that override `DMS_SHELL_DIR`, this runs as a standard DMS plugin and stays intact across DMS updates.
 
+<p align="center">
+  <img src="assets/bar-pill.png" alt="Battery Power DMS bar widget showing Power-Sense battery capsule and live wattage" />
+</p>
+
 ## Features
 
 - **Always-visible live wattage (`W`)** — reads directly from Linux `sysfs` (`power_now`, `status`, `capacity`, `online`) via `FileView` with zero subprocess polling and automatic fallback to `BatteryService` (UPower).
