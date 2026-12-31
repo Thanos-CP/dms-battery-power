@@ -674,16 +674,6 @@ PluginComponent {
             spacing: root.capsuleVisible ? Theme.spacingXS : Theme.spacingXXS
             anchors.verticalCenter: parent ? parent.verticalCenter : undefined
 
-            PowerSenseCapsule {
-                anchors.verticalCenter: parent.verticalCenter
-                active: root.capsuleVisible
-                percent: root.batteryPercent
-                charging: root.isPluggedOrCharging
-                live: root.surfaceLive
-                capsuleWidth: 34
-                capsuleHeight: 15
-            }
-
             DIcon {
                 visible: root.showIcon && !root.capsuleVisible
                 anchors.verticalCenter: parent.verticalCenter
@@ -699,6 +689,16 @@ PluginComponent {
                 font.pixelSize: root.effectiveFontSize
                 color: root.valueColor
                 horizontalAlignment: Text.AlignRight
+            }
+
+            PowerSenseCapsule {
+                anchors.verticalCenter: parent.verticalCenter
+                active: root.capsuleVisible
+                percent: root.batteryPercent
+                charging: root.isPluggedOrCharging
+                live: root.surfaceLive
+                capsuleWidth: 34
+                capsuleHeight: 15
             }
         }
     }
@@ -757,6 +757,14 @@ PluginComponent {
                             anchors.horizontalCenter: parent.horizontalCenter
                             spacing: Theme.spacingS
 
+                            NumericText {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: root.formattedWatts
+                                font.pixelSize: 28
+                                font.weight: Font.DemiBold
+                                color: root.valueColor
+                            }
+
                             PowerSenseCapsule {
                                 anchors.verticalCenter: parent.verticalCenter
                                 active: true
@@ -765,14 +773,6 @@ PluginComponent {
                                 live: root.interactionActive
                                 capsuleWidth: 46
                                 capsuleHeight: 20
-                            }
-
-                            NumericText {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: root.formattedWatts
-                                font.pixelSize: 28
-                                font.weight: Font.DemiBold
-                                color: root.valueColor
                             }
                         }
 
